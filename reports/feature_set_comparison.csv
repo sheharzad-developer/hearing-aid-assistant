@@ -1,0 +1,5 @@
+,CV_MAE_mean,CV_RMSE_mean,CV_RMSE_std,CV_R2_mean
+All right-ear thresholds + Age (11),5.2569,9.0782,1.9662,0.4657
+AC thresholds + Age (7),5.603,9.651,1.8963,0.4096
+BC thresholds + Age (5),5.5138,9.5049,1.7706,0.4271
+Without Age (10),5.8254,10.7545,2.3553,0.2632

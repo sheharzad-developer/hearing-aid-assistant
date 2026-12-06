@@ -1,0 +1,177 @@
+{
+  "source": "Mendeley Data, DOI 10.17632/662j59nd4r.1 (CC BY 4.0)",
+  "raw_file_sha256": "0921572542b231b40fbc9f70d4b275412b880725f3734688daae217f0d0777b8",
+  "row_numbering": "All row references are Excel row numbers (header = row 1, first record = row 2), identical in both sheets. The validated CSV keeps them in 'Source_Excel_Row'.",
+  "participant_ids_present": false,
+  "row_alignment": {
+    "rows_right": 324,
+    "rows_left": 324,
+    "ages_match_row_by_row": true,
+    "evidence": {
+      "AC_PTA": {
+        "corr_same_row": 0.539,
+        "corr_shuffled_within_age_mean": 0.232,
+        "corr_shuffled_within_age_95th_pct": 0.302,
+        "permutation_p_value": 0.005,
+        "partial_corr_controlling_age": 0.45
+      },
+      "BC_PTA": {
+        "corr_same_row": 0.724,
+        "corr_shuffled_within_age_mean": 0.478,
+        "corr_shuffled_within_age_95th_pct": 0.53,
+        "permutation_p_value": 0.005,
+        "partial_corr_controlling_age": 0.549
+      }
+    },
+    "share_age_groups_sorted_by_own_AC_PTA": {
+      "right": 1.0,
+      "left": 0.109
+    },
+    "status": "supported",
+    "conclusion": "Evidence supports row pairing: ages match on every row, and same-row PTA correlations exceed every within-age shuffle (p <= 0.005; partial r >= 0.45 after removing age). This is statistical evidence, not proof - there are no participant IDs.",
+    "sort_order_note": "The right-ear sheet is sorted by Age then AC_PTA_Right in 100% of age groups, while the left-ear sheet is sorted by its own AC_PTA_Left in only 11%. The left sheet follows the right sheet's order, consistent with both sheets being split from one sorted table."
+  },
+  "duplicates_within_right_sheet_excel_rows": [
+    229
+  ],
+  "duplicates_within_left_sheet_excel_rows": [
+    229
+  ],
+  "missing_values_total": 0,
+  "dtypes": {
+    "int64": 29,
+    "float64": 2
+  },
+  "pta_derivation": {
+    "AC_PTA_Right": {
+      "share_matching_mean_500_1000_2000": 1.0,
+      "mismatch_excel_rows": []
+    },
+    "BC_PTA_Right": {
+      "share_matching_mean_500_1000_2000": 0.981,
+      "mismatch_excel_rows": [
+        11,
+        26,
+        58,
+        99,
+        162,
+        232
+      ]
+    },
+    "AC_PTA_Left": {
+      "share_matching_mean_500_1000_2000": 1.0,
+      "mismatch_excel_rows": []
+    },
+    "BC_PTA_Left": {
+      "share_matching_mean_500_1000_2000": 0.978,
+      "mismatch_excel_rows": [
+        43,
+        53,
+        58,
+        70,
+        87,
+        99,
+        232
+      ]
+    }
+  },
+  "young_age_records": {
+    "age_cutoff_years": 6,
+    "records": [
+      {
+        "excel_row": 2,
+        "age": 1,
+        "speech_discrimination_right": 1.0,
+        "speech_discrimination_left": 1.0
+      },
+      {
+        "excel_row": 3,
+        "age": 4,
+        "speech_discrimination_right": 0.96,
+        "speech_discrimination_left": 0.96
+      }
+    ],
+    "decision": "kept and flagged; cannot be verified from the dataset"
+  },
+  "suspicious_value_flags": {
+    "thresholds_out_of_range": 0,
+    "thresholds_not_multiple_of_5": 0,
+    "thresholds_at_minus_10_floor": 78,
+    "age_out_of_range": 0,
+    "sd_out_of_range_Right": 0,
+    "sd_not_multiple_of_0.04_Right": {
+      "excel_rows": [
+        275
+      ],
+      "values": [
+        0.66
+      ]
+    },
+    "bc_exceeds_ac_by_more_than_10dB_Right": {
+      "1000Hz": [
+        306
+      ],
+      "2000Hz": [
+        290
+      ],
+      "4000Hz": [
+        190
+      ]
+    },
+    "srt_pta_disagree_by_more_than_10dB_Right": [
+      114,
+      289
+    ],
+    "sd_out_of_range_Left": 0,
+    "sd_not_multiple_of_0.04_Left": {
+      "excel_rows": [
+        306
+      ],
+      "values": [
+        0.5
+      ]
+    },
+    "bc_exceeds_ac_by_more_than_10dB_Left": {},
+    "srt_pta_disagree_by_more_than_10dB_Left": [
+      289
+    ]
+  },
+  "iqr_outlier_counts": {
+    "AC_PTA_Right": 6,
+    "BC_PTA_Right": 15,
+    "Speech_Reception_Threshold_Right": 3,
+    "AC_250_Right": 8,
+    "BC_500_Right": 11,
+    "AC_500_Right": 6,
+    "BC_1000_Right": 20,
+    "AC_1000_Right": 5,
+    "BC_2000_Right": 11,
+    "AC_2000_Right": 14,
+    "BC_4000_Right": 4,
+    "Speech_Discrimination_Right": 30,
+    "AC_PTA_Left": 8,
+    "BC_PTA_Left": 16,
+    "Speech_Reception_Threshold_Left": 4,
+    "AC_250_Left": 10,
+    "BC_500_Left": 23,
+    "AC_500_Left": 10,
+    "BC_1000_Left": 18,
+    "AC_1000_Left": 6,
+    "BC_2000_Left": 14,
+    "AC_2000_Left": 6,
+    "BC_4000_Left": 1,
+    "AC_4000_Left": 2,
+    "Speech_Discrimination_Left": 30
+  },
+  "excluded_records": [
+    {
+      "excel_row_removed": 229,
+      "exact_copy_of_excel_row": 228,
+      "reason": "Exact duplicate: all 31 values (age + both ears) identical to an earlier record, and the same row is duplicated in both sheets. Two different people matching on all 31 values is very unlikely, so this is treated as a double entry. Note: the dataset description says '324 individuals', so if both were genuinely distinct people this removal loses one record."
+    }
+  ],
+  "rows_before": 324,
+  "rows_after": 323,
+  "note_on_participants": "323 records remain. The dataset description says the data covers 324 individuals, but there are no participant IDs, so uniqueness cannot be verified (e.g. repeat visits).",
+  "processed_file_sha256": "e3828ab61965ab3d42e306752b00cfb329b36c75dcff7ffe62d5d350019b2cca"
+}

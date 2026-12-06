@@ -1,0 +1,129 @@
+{
+  "status": "EXPERIMENTAL - not a clinical classification",
+  "cutoff": {
+    "reduced_if_below_pct": 90.0,
+    "words_correct_equivalent": "<= 22 of 25 (list length inferred from 4% steps)",
+    "justification": "Commonly described lower edge of 'excellent / within normal limits' word recognition in secondary sources; original source table not verified; not validated for this (undocumented, likely Turkish) test or for hearing-loss degree.",
+    "sources": [
+      {
+        "note": "Secondary/educational sources describing >=90% as excellent/normal word recognition",
+        "urls": [
+          "https://hearinghealthmatters.org/hearingandkids/2020/hearing-loss-speech-perception/",
+          "https://hearinglosshelp.com/blog/help-ive-memorized-the-word-list-understanding-hearing-loss-speech-testing/"
+        ]
+      },
+      {
+        "note": "Expected word-recognition ranges depend on degree of hearing loss (NU-6, English)",
+        "urls": [
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC10583951"
+        ]
+      },
+      {
+        "note": "Score variability for short word lists modelled as binomial",
+        "citation": "Thornton AR, Raffin MJM (1978). Speech-discrimination scores modeled as a binomial variable. J Speech Hear Res 21. Updated: Carney E, Schlauch RS (2007), JSLHR 50:1203-1209.",
+        "urls": [
+          "https://pubs.asha.org/doi/10.1044/1092-4388(2007/084)"
+        ]
+      }
+    ]
+  },
+  "class_balance": {
+    "reduced_all": 61,
+    "total": 323,
+    "reduced_train": 47,
+    "reduced_test": 14,
+    "test_set_note": "Holdout was stratified on the 100% ceiling, not on this label."
+  },
+  "measurement_uncertainty": {
+    "exact_95pct_ci_for_25_word_scores": {
+      "21/25 = 84%": [
+        63.9,
+        95.5
+      ],
+      "22/25 = 88%": [
+        68.8,
+        97.5
+      ],
+      "23/25 = 92%": [
+        74.0,
+        99.0
+      ],
+      "24/25 = 96%": [
+        79.6,
+        99.9
+      ]
+    },
+    "records_one_word_from_cutoff (88% or 92%)": 48,
+    "share_one_word_from_cutoff": 0.1486,
+    "note": "Scores either side of the cut-off have overlapping intervals, so labels near the boundary are unreliable regardless of the model."
+  },
+  "cv_training_set_primary": {
+    "Random Forest Classifier": {
+      "CV_ROC_AUC_mean": 0.9383,
+      "CV_PR_AUC_mean": 0.8483,
+      "CV_Balanced_Accuracy_mean": 0.8553,
+      "CV_Sensitivity_mean": 0.8119,
+      "CV_Specificity_mean": 0.8987,
+      "CV_ROC_AUC_std": 0.0452,
+      "CV_Balanced_Accuracy_std": 0.0722
+    },
+    "Regression (Gradient Boosting) thresholded at 90%": {
+      "CV_ROC_AUC_mean": 0.905,
+      "CV_PR_AUC_mean": 0.7835,
+      "CV_Balanced_Accuracy_mean": 0.8361,
+      "CV_Sensitivity_mean": 0.7259,
+      "CV_Specificity_mean": 0.9462,
+      "CV_ROC_AUC_std": 0.0637,
+      "CV_Balanced_Accuracy_std": 0.0745
+    },
+    "Logistic Regression": {
+      "CV_ROC_AUC_mean": 0.9018,
+      "CV_PR_AUC_mean": 0.7617,
+      "CV_Balanced_Accuracy_mean": 0.8511,
+      "CV_Sensitivity_mean": 0.8333,
+      "CV_Specificity_mean": 0.8688,
+      "CV_ROC_AUC_std": 0.0691,
+      "CV_Balanced_Accuracy_std": 0.0727
+    },
+    "Baseline (prior)": {
+      "CV_ROC_AUC_mean": 0.5,
+      "CV_PR_AUC_mean": 0.1821,
+      "CV_Balanced_Accuracy_mean": 0.5,
+      "CV_Sensitivity_mean": 0.0,
+      "CV_Specificity_mean": 1.0,
+      "CV_ROC_AUC_std": 0.0,
+      "CV_Balanced_Accuracy_std": 0.0
+    }
+  },
+  "holdout_test_secondary": {
+    "Baseline (prior)": {
+      "Test_ROC_AUC": 0.5,
+      "Test_PR_AUC": 0.2154,
+      "Test_Balanced_Accuracy": 0.5,
+      "Test_Sensitivity": 0.0,
+      "Test_Specificity": 1.0
+    },
+    "Logistic Regression": {
+      "Test_ROC_AUC": 0.8852,
+      "Test_PR_AUC": 0.7837,
+      "Test_Balanced_Accuracy": 0.7948,
+      "Test_Sensitivity": 0.7857,
+      "Test_Specificity": 0.8039
+    },
+    "Random Forest Classifier": {
+      "Test_ROC_AUC": 0.9426,
+      "Test_PR_AUC": 0.8886,
+      "Test_Balanced_Accuracy": 0.9153,
+      "Test_Sensitivity": 0.9286,
+      "Test_Specificity": 0.902
+    },
+    "Regression (Gradient Boosting) thresholded at 90%": {
+      "Test_ROC_AUC": 0.9573,
+      "Test_PR_AUC": 0.902,
+      "Test_Balanced_Accuracy": 0.9055,
+      "Test_Sensitivity": 0.9286,
+      "Test_Specificity": 0.8824
+    }
+  },
+  "comparison_design": "Same split, same CV folds, nested tuning for every approach."
+}

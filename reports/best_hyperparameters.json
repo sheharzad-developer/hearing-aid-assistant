@@ -1,0 +1,27 @@
+{
+  "best_params": {
+    "Ridge": {
+      "model__alpha": 100
+    },
+    "Random Forest": {
+      "max_depth": 3,
+      "min_samples_leaf": 10
+    },
+    "Gradient Boosting": {
+      "learning_rate": 0.1,
+      "max_depth": 2,
+      "n_estimators": 50
+    }
+  },
+  "at_grid_edge": {
+    "Ridge": {},
+    "Random Forest": {
+      "min_samples_leaf": 10
+    },
+    "Gradient Boosting": {
+      "learning_rate": 0.1,
+      "n_estimators": 50,
+      "max_depth": 2
+    }
+  }
+}

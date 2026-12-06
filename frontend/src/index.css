@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+
+/* Design tokens: light surfaces, navy type, restrained blue/teal accents. */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Text scale: 950 = primary text, 500 = secondary text (darkened from #778196 to meet 4.5:1). */
+  --color-navy-950: #172033;
+  --color-navy-900: #1c2a42;
+  --color-navy-800: #2a3850;
+  --color-navy-700: #3d4a62;
+  --color-navy-600: #56627a;
+  --color-navy-500: #646e85;
+  --color-navy-400: #9aa2b3;
+
+  /* Brand navy: primary buttons, active navigation, logo. */
+  --color-brand: #172d4a;
+  --color-brand-soft: #e9eef5;
+
+  --color-canvas: #f5f7fa;
+  --color-line: #e6eaf0;
+  --color-line-strong: #d3d9e3;
+
+  /* Accent blue / teal as specified; *-ink variants are the text-safe shades (>= 4.5:1). */
+  --color-accent: #3978d5;
+  --color-accent-ink: #2e68bf;
+  --color-accent-soft: #ebf2fc;
+  --color-teal: #24a89a;
+  --color-teal-ink: #177a6e;
+  --color-teal-soft: #e5f5f3;
+
+  /* Audiogram conventions: right = red, left = blue */
+  --color-ear-right: #d03232;
+  --color-ear-left: #1f5bd8;
+
+  --shadow-card: 0 1px 2px rgb(23 32 51 / 0.04), 0 1px 3px rgb(23 32 51 / 0.05);
+  --shadow-raised: 0 1px 2px rgb(23 32 51 / 0.05), 0 8px 24px -8px rgb(23 32 51 / 0.12);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas text-navy-900 antialiased;
+  font-feature-settings: 'cv11', 'ss01', 'ss03';
+}
+
+/* Hide number spinners: inputs are text fields so raw entries are never altered. */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Respect the OS "reduce motion" setting: no spinning, pinging or animated transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
