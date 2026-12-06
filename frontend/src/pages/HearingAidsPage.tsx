@@ -4,8 +4,6 @@ import {
   HearingAidStyleIllustration,
   type HearingAidStyle,
 } from '../components/HearingAidIllustrations'
-import hearingAidPair from '../assets/hearing-aids/hearing-both.jpeg'
-import hearingAidSingle from '../assets/hearing-aids/hearing-aid.jpeg'
 import { Card, CardHeader, PageIntro } from '../components/ui'
 
 const HEARING_AID_PARTS = [
@@ -76,23 +74,6 @@ const REFERENCES = [
   },
 ]
 
-const PHOTOS = [
-  {
-    src: hearingAidSingle,
-    fit: 'object-contain bg-white',
-    alt: 'A blue behind-the-ear hearing aid with a thin clear tube leading to a soft dome that sits in the ear canal.',
-    caption:
-      'A behind-the-ear style hearing aid. The body sits behind the ear, and a thin tube or wire leads to a soft dome in the ear canal.',
-  },
-  {
-    src: hearingAidPair,
-    fit: 'object-cover',
-    alt: 'A pair of grey behind-the-ear hearing aids with clear tubes and domes; one has a red marker and the other a blue marker.',
-    caption:
-      'A pair, one for each ear. Red and blue markers commonly identify the right and left aid, the same colours this app uses for the right and left ear on audiograms.',
-  },
-]
-
 export function HearingAidsPage() {
   return (
     <>
@@ -102,28 +83,6 @@ export function HearingAidsPage() {
       </PageIntro>
 
       <div className="space-y-6">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {PHOTOS.map((photo) => (
-            <figure key={photo.src} className="overflow-hidden rounded-xl border border-line bg-white shadow-card">
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                className={`aspect-[3/2] w-full ${photo.fit}`}
-                width={678}
-                height={452}
-                decoding="async"
-              />
-              <figcaption className="border-t border-line px-5 py-3 text-[13px] leading-relaxed text-navy-600">
-                {photo.caption}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <p className="-mt-3 text-xs text-navy-500">
-          Photos show example devices for illustration only. Any brand visible on a device is incidental and is not an
-          endorsement or recommendation.
-        </p>
-
         <p
           role="note"
           className="flex gap-2.5 rounded-xl border border-line bg-white p-4 text-[13px] leading-relaxed text-navy-600 shadow-card"

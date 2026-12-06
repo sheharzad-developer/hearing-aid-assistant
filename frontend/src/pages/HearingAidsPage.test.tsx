@@ -20,11 +20,9 @@ describe('HearingAidsPage', () => {
     expect(screen.getByText(/Personal sound amplification products/)).toBeInTheDocument()
   })
 
-  it('shows both hearing-aid photos with descriptive alt text', () => {
-    render(<HearingAidsPage />)
-    expect(screen.getByRole('img', { name: /A blue behind-the-ear hearing aid/ })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: /A pair of grey behind-the-ear hearing aids/ })).toBeInTheDocument()
-    expect(screen.getByText(/not an endorsement or recommendation/)).toBeInTheDocument()
+  it('uses only original illustrations: no photographs', () => {
+    const { container } = render(<HearingAidsPage />)
+    expect(container.querySelectorAll('img')).toHaveLength(0)
   })
 
   it('shows the how-it-works diagram and one labelled illustration per style', () => {

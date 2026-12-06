@@ -14,9 +14,21 @@ The repository also contains a **web application** (FastAPI backend + React fron
 
 ## 2. Dataset source
 
-- **Mendeley Data**, "Audio Data", DOI [10.17632/662j59nd4r.1](https://doi.org/10.17632/662j59nd4r.1), licence CC BY 4.0
+- **Mendeley Data**, "Audio Data" by Tolga Barisik and Ahmet Hamdi Kepekci (V1, 27 August 2024), DOI [10.17632/662j59nd4r.1](https://doi.org/10.17632/662j59nd4r.1), licence CC BY 4.0
 - The description says it covers "324 individuals' auditory parameters", collected at Meltem Hospital (Istanbul), assessed separately for each ear. It gives no test methodology.
 - File: `data/raw/audio_dataset.xlsx` (column names in Turkish). It's never modified.
+
+### Licensing and redistribution
+
+- **Code:** MIT. See [`LICENSE`](LICENSE).
+- **Data:** CC BY 4.0, licensed separately from the code. See [`DATA_LICENSE.md`](DATA_LICENSE.md).
+  - The raw dataset is redistributed unchanged.
+  - The processed CSVs are modified (translated, combined, de-duplicated, with added features).
+  - The trained model, reports and notebook outputs are derived from the data.
+  - All of these keep the attribution: Tolga Barisik and Ahmet Hamdi Kepekci, "Audio Data", Mendeley Data, V1
+    (2024), DOI 10.17632/662j59nd4r.1.
+- **Images:** the app uses only original SVG illustrations and the generated report figures. It includes no
+  third-party photographs.
 
 ## 3. Dataset structure
 

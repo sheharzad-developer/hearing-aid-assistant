@@ -56,7 +56,10 @@ test('Overview and About show the dataset counts and CV metrics from /api/overvi
   await expect(page.locator('strong', { hasText: new RegExp(`^${ov.total_records}$`) })).toBeVisible()
 })
 
-test('audiogram never shows bone conduction at frequencies the API lists as not measured', async ({ page, request }) => {
+test('audiogram never shows bone conduction at frequencies the API lists as not measured', async ({
+  page,
+  request,
+}) => {
   // Several records across the dataset, including the youngest and oldest.
   const rows = [2, 69, 150, 260, 325]
   for (const row of rows) {
