@@ -43,3 +43,31 @@ for (const { path, heading } of PAGES) {
     expect(overflow, 'page must not scroll horizontally').toBeLessThanOrEqual(0)
   })
 }
+
+// The collapsible "How to read this audiogram" guide: keyboard operable, and still free of blocking axe
+// violations and horizontal overflow once expanded.
+test('axe + layout: audiogram guide expanded', async ({ page }) => {
+  await openPage(page, '/audiogram', 'Pure Tone Audiogram')
+  const toggle = page.getByRole('button', { name: 'How to read this audiogram' })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  const guide = page.getByRole('region', { name: 'How to read this audiogram' })
+  await expect(guide).toBeVisible()
+  await expect(guide).toContainText('500, 1000 and 2000 Hz')
+
+  const results = await runAxe(page)
+  const blocking = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+  expect(
+    blocking.map((v) => `${v.impact}: ${v.id} (${v.help}) → ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
+  ).toEqual([])
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow, 'page must not scroll horizontally').toBeLessThanOrEqual(0)
+
+  await page.keyboard.press('Space')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(guide).toBeHidden()
+})

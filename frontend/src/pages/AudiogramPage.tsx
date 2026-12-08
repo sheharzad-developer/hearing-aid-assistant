@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, toApiError, type ApiRequestError } from '../api/client'
 import type { AudiogramResponse, PredictionResponse } from '../api/types'
 import { AudiogramChart, AudiogramLegend, LegendSymbol } from '../components/AudiogramChart'
+import { AudiogramHelp } from '../components/AudiogramHelp'
 import { Badge, Button, Card, CardHeader, ErrorState, LoadingBlock, PageIntro } from '../components/ui'
 import { cx } from '../lib/cx'
 import { useAsync } from '../hooks/useAsync'
@@ -398,6 +399,7 @@ export function AudiogramPage() {
                   </p>
                 </div>
               </Card>
+              <AudiogramHelp boneNotMeasuredHz={data.bone_conduction_not_measured_hz} />
               {/* keyed by row so a previous record's estimate is never shown for a new one */}
               <ModelComparison key={data.source_excel_row} data={data} />
             </div>

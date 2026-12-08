@@ -189,6 +189,21 @@ describe('AudiogramPage', () => {
     expect(await axeViolations(document.body)).toEqual([])
   })
 
+  it('offers a collapsed "How to read this audiogram" guide that expands in place', async () => {
+    const user = renderPage()
+    await sourceRow()
+    const toggle = screen.getByRole('button', { name: 'How to read this audiogram' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await user.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const guide = screen.getByRole('region', { name: 'How to read this audiogram' })
+    expect(guide).toHaveTextContent('no bone-conduction measurements at 250 and 8000 Hz')
+    expect(guide).toHaveTextContent('500, 1000 and 2000 Hz')
+    // the chart and its controls are unaffected
+    expect(screen.getByRole('img', { name: /audiogram for excel row 3/i })).toBeInTheDocument()
+    expect(await axeViolations(document.body)).toEqual([])
+  })
+
   it('shows an error when the record list cannot be loaded', async () => {
     const { api } = await import('../api/client')
     const spy = vi.spyOn(api, 'participants').mockRejectedValueOnce(new ApiRequestError('down', null, 'network_error'))
