@@ -1,5 +1,7 @@
 # Hearing Assistant — Educational ML Prototype
 
+[![CI](https://github.com/sheharzad-developer/hearing-aid-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sheharzad-developer/hearing-aid-assistant/actions/workflows/ci.yml)
+
 > **This is an educational research prototype. It is NOT a medical diagnostic system, a hearing-screening tool, or a hearing-aid prescription/fitting tool.** Its outputs must not be used to make decisions about anyone's hearing or care.
 
 ## 1. Project overview
