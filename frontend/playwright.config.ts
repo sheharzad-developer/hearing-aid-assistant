@@ -41,6 +41,8 @@ export default defineConfig({
   projects: BROWSERS.flatMap((b) =>
     VIEWPORTS.map((v) => ({
       name: `${b.name}-${v.name}`,
+      // Viewport-independent checks (they set their own sizes) run once per browser, in the widest project.
+      testIgnore: v.name === '1440' ? undefined : '**/a11y-manual.e2e.ts',
       use: {
         ...b.use,
         viewport: { width: v.width, height: v.height },

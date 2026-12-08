@@ -284,7 +284,7 @@ predict_with_flags(df)   # DataFrame: prediction + Outside_Training_Range + whic
 
 > Educational prototype only. Predictions are estimates from a limited research dataset and must not be used for diagnosis, screening, treatment, or hearing-aid settings. The model's cross-validation RMSE is approximately 9.34 percentage points, and errors can be substantially larger for some records.
 
-This disclaimer is shown on every page of the app. The RMSE figure in it is read from `models/model_metadata.json`.
+This exact disclaimer appears on every page as a compact, low-emphasis line above the page title, on desktop and on mobile. The RMSE in it is read from `models/model_metadata.json`. The sidebar also has a short "Educational prototype · Not for diagnosis, screening or hearing-aid fitting" note. Prediction results are labelled "Model estimate" and described as educational estimates.
 
 ### Architecture
 
@@ -364,6 +364,10 @@ Optional configuration:
 | `VITE_PROXY_TARGET` | `http://127.0.0.1:8000` | Backend address used by the dev proxy, e.g. `VITE_PROXY_TARGET=http://127.0.0.1:8765 npm run dev` |
 | `VITE_API_BASE_URL` | empty (same origin) | Call the API directly from a built frontend. See `frontend/.env.example` |
 | `HEARING_API_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated origins allowed by the backend |
+| `HEARING_API_RATE_LIMIT` | `30/60` | Per-client limit on `POST /api/predict`, as `<requests>/<seconds>`. Over the limit: `429` with `Retry-After`. `0` turns it off |
+| `HEARING_API_MAX_BODY_BYTES` | `16384` | Largest request body accepted (`413` above it). `0` turns it off |
+| `HEARING_API_DOCS` | `true` | `false` hides `/docs`, `/redoc` and `/openapi.json` (the Docker image sets `false`) |
+| `HEARING_FRONTEND_DIST` | not set | Path to `frontend/dist`. When set, the API process also serves the built app, with client-side routes falling back to `index.html` |
 
 The `.env` files are git-ignored. Only `.env.example` is committed.
 
@@ -375,11 +379,35 @@ npm run build      # outputs frontend/dist/
 npm run preview
 ```
 
+### Deployment (Docker)
+
+The `Dockerfile` builds the frontend, then runs one process that serves the API and the built app from the same
+origin, so no CORS setup is needed. It runs as a non-root user and has a health check on `/api/health`.
+
+```bash
+# From hearing-assistant/
+docker build -t hearing-assistant .
+docker run --rm -p 8000:8000 hearing-assistant          # open http://localhost:8000
+```
+
+The image sets these production defaults: API docs off, a rate limit of 30 predictions per minute per client, and
+a 16 KB body limit. Override them with `-e NAME=value`. Notes for hosting it publicly:
+
+- **Put it behind a reverse proxy that terminates HTTPS.** The container serves plain HTTP on port 8000.
+- **Behind a proxy, set `FORWARDED_ALLOW_IPS` to the proxy's address** so the rate limit applies to real clients.
+  It is uvicorn's own setting and defaults to `127.0.0.1`. Never set it to `*` on a directly exposed container:
+  clients could then fake their address and get around the limit.
+- **The rate limit is counted in memory, separately for each process.** Run one process per container, or limit
+  at the proxy as well.
+- **The image is about 1.2 GB.** It installs the full pinned `requirements.txt`, the same environment the tests
+  run in, because the API imports the ML pipeline modules.
+
 ### Testing
 
 ```bash
 # From hearing-assistant/ with the venv active
-python -m pytest                 # ML pipeline tests + API tests
+python -m pytest                 # ML pipeline, API and security tests
+pip install -r requirements-dev.txt && pip-audit -r requirements.txt   # Python dependency vulnerability scan
 
 # From hearing-assistant/frontend/
 npm test                         # Vitest unit/component tests (jsdom, includes axe checks)
@@ -395,6 +423,16 @@ npm run build                    # type-check (tsc) + production build
 axe (WCAG 2.x A/AA + best practice) and fails on serious or critical violations. It also checks for horizontal
 overflow, keyboard navigation, visible focus, reduced motion, the mobile menu, and the audiogram, dataset and
 prediction flows against the real API.
+
+`e2e/a11y-manual.e2e.ts` automates part of the manual accessibility checklist:
+- reflow at 320 CSS px wide (WCAG 1.4.10, the same as 400% zoom)
+- increased text spacing (WCAG 1.4.12)
+- heading structure: one `h1` and no skipped levels
+- 4.5:1 contrast for chart text, which axe does not check
+A real screen-reader pass (VoiceOver or NVDA) still needs a person.
+
+To run the suite against the production Docker container instead of the dev servers:
+`E2E_BASE_URL=http://localhost:8000 npm run test:e2e`.
 
 ```bash
 # From hearing-assistant/frontend/ (first time only: download the WebKit engine)
@@ -417,6 +455,23 @@ The API tests cover:
 - rejection of strings, booleans, null, NaN, out-of-range values, missing fields and unknown fields
 - outside-training-range warnings
 - 404 and 503 behaviour, and CORS
+- that unexpected errors never expose internal details, and that malformed JSON is reported cleanly
+
+The security tests (`tests/test_security.py`) cover:
+- the body-size limit, including streamed bodies with no `Content-Length`
+- the per-client rate limit: `429` with `Retry-After`, only on `/api/predict`, CORS preflight never limited,
+  the window expiring, and CORS headers kept on `429`
+- turning the API docs off
+- serving the built frontend: assets with long caching, client-side routes, `/api/*` never shadowed, and no path
+  traversal
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request. It has four jobs:
+- **Backend:** pytest and a `pip-audit` scan of `requirements.txt`.
+- **Frontend:** typecheck, lint, format check, Vitest, build and `npm audit`.
+- **Browser tests:** Playwright in Chrome and WebKit, after the first two jobs pass.
+- **Docker:** builds the image and checks that the container answers `/api/health` and serves the app.
 
 The frontend tests cover:
 - the validation rules
@@ -433,7 +488,7 @@ The frontend tests cover:
   keyboard row opening
 - the Overview: metrics come from the API, placeholders when they are unavailable, loading and error/retry
 - navigation: links, active state, the mobile menu (focus moves in, Tab is trapped, Escape closes and returns focus),
-  the skip link and the disclaimer RMSE from metadata
+  the skip link, and the disclaimer on every page (with the RMSE from metadata)
 - the About page: record counts are read from `/api/overview`
 - `useAsync`: stale responses are ignored, and data is kept during a reload
 
@@ -484,8 +539,12 @@ hearing-assistant/
 │   └── playwright.config.ts
 ├── tests/test_pipeline.py              # ML pipeline tests
 ├── tests/test_api.py                   # API tests
+├── tests/test_security.py              # rate limit, body limit, docs toggle, frontend serving
+├── Dockerfile, .dockerignore           # production image (API + built frontend)
+├── .github/workflows/ci.yml            # CI: tests, lint, build, audits, browser tests, Docker
 ├── pytest.ini
-└── requirements.txt
+├── requirements.txt                    # pinned runtime + notebook environment
+└── requirements-dev.txt                # dev-only tools (pip-audit)
 ```
 
 ## Suggested next steps

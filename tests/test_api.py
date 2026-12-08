@@ -22,7 +22,8 @@ pytestmark = needs_artifacts
 
 @pytest.fixture(scope="module")
 def client():
-    with TestClient(create_app()) as c:
+    # Rate limiting is covered in test_security.py; this shared client makes many predictions.
+    with TestClient(create_app(rate_limit=(0, 0))) as c:
         yield c
 
 

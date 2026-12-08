@@ -8,6 +8,15 @@ for (const { path, heading } of PAGES) {
   test(`axe + layout: ${path}`, async ({ page }, info) => {
     await openPage(page, path, heading)
 
+    // The compact disclaimer is on every page, visible without scrolling, above the page heading.
+    const note = page.getByRole('note', { name: 'Educational disclaimer' })
+    await expect(note).toBeVisible()
+    await expect(note).toBeInViewport()
+    await expect(note).toContainText('must not be used for diagnosis, screening, treatment, or hearing-aid settings')
+    const noteBox = (await note.boundingBox())!
+    const h1Box = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+    expect(noteBox.y + noteBox.height).toBeLessThanOrEqual(h1Box.y)
+
     const results = await runAxe(page)
     const blocking = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     mkdirSync('test-results/axe', { recursive: true })

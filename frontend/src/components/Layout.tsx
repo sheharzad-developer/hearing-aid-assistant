@@ -96,8 +96,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function Layout() {
-  const { pathname } = useLocation()
   const { metadata } = useAppStatus()
+  const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const title = pageTitle(pathname)
 
@@ -211,7 +211,7 @@ export function Layout() {
         tabIndex={-1}
         className="mx-auto max-w-[1280px] px-4 py-6 focus:outline-none sm:px-6 lg:px-10 lg:py-9"
       >
-        <div className="mb-7">
+        <div className="mb-6">
           <Disclaimer rmse={metadata?.primary_performance.RMSE_mean} />
         </div>
         <Outlet />

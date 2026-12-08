@@ -99,13 +99,29 @@ describe('Layout', () => {
     expect(screen.getByRole('main')).toHaveAttribute('id', 'main-content')
   })
 
-  it('shows the required disclaimer with the RMSE from the model metadata', () => {
+  it.each(NAV_ITEMS.map((item) => item.to))('shows the full disclaimer on %s, above the page content', (path) => {
+    renderAt(path)
+    const note = screen.getByRole('note', { name: 'Educational disclaimer' })
+    expect(note).toHaveTextContent(
+      'Educational prototype only. Predictions are estimates from a limited research dataset and must not be used for diagnosis, screening, treatment, or hearing-aid settings.',
+    )
+    expect(note.compareDocumentPosition(screen.getByRole('heading', { level: 1 }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+  })
+
+  it('uses the cross-validation RMSE from the model metadata in the disclaimer', () => {
     metadata = { ...METADATA, primary_performance: { ...METADATA.primary_performance, RMSE_mean: 11.27 } }
     renderAt('/')
-    const note = screen.getByRole('note', { name: 'Educational disclaimer' })
-    expect(note).toHaveTextContent(/approximately 11\.27 percentage points/)
-    expect(note).toHaveTextContent(/^Educational prototype only\./)
+    expect(screen.getByRole('note', { name: 'Educational disclaimer' })).toHaveTextContent(
+      /approximately 11\.27 percentage points/,
+    )
     metadata = METADATA
+  })
+
+  it('keeps the shorter educational note in the sidebar', () => {
+    renderAt('/')
+    expect(screen.getAllByText('Not for diagnosis, screening or hearing-aid fitting.').length).toBeGreaterThan(0)
   })
 
   it('has no axe violations, with the mobile menu closed and open', async () => {
