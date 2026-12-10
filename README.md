@@ -288,6 +288,20 @@ predict_with_flags(df)   # DataFrame: prediction + Outside_Training_Range + whic
 
 This exact disclaimer appears on every page as a compact, low-emphasis line above the page title, on desktop and on mobile. The RMSE in it is read from `models/model_metadata.json`. The sidebar also has a short "Educational prototype · Not for diagnosis, screening or hearing-aid fitting" note. Prediction results are labelled "Model estimate" and described as educational estimates.
 
+### Screenshots
+
+Captured from the running app with real dataset records (Excel row 69 on the audiogram pages).
+
+| Overview | Audiogram |
+|---|---|
+| ![Overview page: dataset counts, model performance and a featured audiogram](docs/screenshots/overview.png) | ![Audiogram page: measured thresholds for both ears, legend and per-ear tables](docs/screenshots/audiogram.png) |
+| **How to read this audiogram** (collapsible guide) | **Speech Analysis** (model estimate) |
+| ![The expanded reading guide explaining axes, symbols, PTA and missing values](docs/screenshots/audiogram-guide.png) | ![Speech Analysis page with an example input and the labelled model estimate](docs/screenshots/speech-analysis.png) |
+| **Dataset Explorer** | **Model Insights** |
+| ![Dataset Explorer table of measured records with age filters](docs/screenshots/dataset-explorer.png) | ![Model Insights page comparing models by cross-validated RMSE](docs/screenshots/model-insights.png) |
+| **Mobile (390 px)** | **PDF report** (page 1) |
+| <img src="docs/screenshots/audiogram-mobile.png" alt="Audiogram page on a 390 px wide phone screen, with the Download PDF Report button" width="300"> | <img src="docs/screenshots/pdf-report.png" alt="First page of the downloaded PDF report: header, disclaimer and the audiogram chart" width="420"> |
+
 ### Architecture
 
 ```text
@@ -300,6 +314,11 @@ React + TypeScript (Vite, :5173)  ──/api/* (Vite dev proxy)──▶  FastAP
 
 - **Backend (`backend/`).** A thin API over the existing pipeline. Every prediction goes through `src.models.predict.predict_with_flags()`. The API does not load the pickle itself or re-implement validation or prediction. Pydantic adds a first validation layer: strict numbers only, so strings, booleans, `NaN`/`Infinity`, missing fields and unknown fields are all rejected. `predict_with_flags()` then applies the pipeline's own range checks and training-range flags. If the model, metadata or dataset is missing, the server still starts but reports `degraded` on `/api/health`, and the affected endpoints return `503`.
 - **Frontend (`frontend/`).** Seven pages: Overview, Audiogram, Speech Analysis (the educational speech-discrimination estimate), Dataset Explorer, Model Insights (model comparison, cross-validation, feature-set diagnostics and Random Forest permutation importance), Hearing Aids (general background) and About. The values shown come from the API. The UI does not hardcode any counts, metrics or predictions.
+  - The Audiogram page has a collapsible **"How to read this audiogram"** guide (axes, symbols, PTA, missing values).
+  - **"Download PDF Report"** builds an A4 report of the record shown, entirely in the browser with jsPDF (no data is
+    sent anywhere). It contains the audiogram, both ears' measurements, the stored PTA values, "Not measured" for every
+    missing value, the reading guide and the disclaimer. A model estimate is included only if one was made for that
+    record, in a separate box labelled "Model estimate - not a measurement", with the model's limitations.
 
 ### Technology stack
 
@@ -307,7 +326,7 @@ React + TypeScript (Vite, :5173)  ──/api/* (Vite dev proxy)──▶  FastAP
 |---|---|
 | ML | Python 3.12, pandas, scikit-learn 1.9.1 (existing pipeline in `src/`) |
 | API | FastAPI, Pydantic v2, Uvicorn |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, Recharts, Axios, Lucide icons, React Router |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, Recharts, Axios, Lucide icons, React Router, jsPDF (loaded on demand) |
 | Tests | pytest + FastAPI TestClient, Vitest + Testing Library |
 
 ### API endpoints
@@ -519,6 +538,7 @@ hearing-assistant/
 ├── models/                             # saved model + metadata
 ├── notebooks/                          # 01 exploration, 02 model results
 ├── reports/                            # validation report, tables, target investigation, figures/
+├── docs/screenshots/                   # app screenshots used in this README
 ├── src/
 │   ├── config.py                       # paths and constants
 │   ├── data/load_data.py               # load sheets, translate columns, file hashes

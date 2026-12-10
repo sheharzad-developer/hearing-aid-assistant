@@ -6,6 +6,7 @@ import {
   BC_MASKING_NOTE,
   DB_DOMAIN,
   DB_TICKS,
+  HZ_DOMAIN,
   buildSeries,
   formatTick,
   type AudiogramInput,
@@ -199,7 +200,7 @@ export function AudiogramChart({
             type="number"
             dataKey="frequency_hz"
             scale="log"
-            domain={[180, 11000]}
+            domain={HZ_DOMAIN}
             ticks={AUDIOGRAM_TICKS_HZ}
             tickFormatter={formatTick}
             allowDataOverflow

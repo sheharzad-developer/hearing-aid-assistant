@@ -1,10 +1,13 @@
 import { ArrowRight, ChevronLeft, ChevronRight, FlaskConical, Info, Search } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useContext, useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, toApiError, type ApiRequestError } from '../api/client'
 import type { AudiogramResponse, PredictionResponse } from '../api/types'
 import { AudiogramChart, AudiogramLegend, LegendSymbol } from '../components/AudiogramChart'
 import { AudiogramHelp } from '../components/AudiogramHelp'
+import { ReportDownloadButton } from '../components/ReportDownloadButton'
+import { AppStatusContext } from '../context/AppStatus'
+import { buildReportModel, type ReportPrediction } from '../lib/report'
 import { Badge, Button, Card, CardHeader, ErrorState, LoadingBlock, PageIntro } from '../components/ui'
 import { cx } from '../lib/cx'
 import { useAsync } from '../hooks/useAsync'
@@ -87,7 +90,14 @@ function EarPanel({ data, ear }: { data: AudiogramResponse; ear: Ear }) {
   )
 }
 
-function ModelComparison({ data }: { data: AudiogramResponse }) {
+function ModelComparison({
+  data,
+  onResult,
+}: {
+  data: AudiogramResponse
+  /** Reports a successful estimate so the PDF report can include it. */
+  onResult?: (result: PredictionResponse) => void
+}) {
   const [result, setResult] = useState<PredictionResponse | null>(null)
   const [error, setError] = useState<ApiRequestError | null>(null)
   const [loading, setLoading] = useState(false)
@@ -96,7 +106,9 @@ function ModelComparison({ data }: { data: AudiogramResponse }) {
     setLoading(true)
     setError(null)
     try {
-      setResult(await api.predict(data.model_input))
+      const next = await api.predict(data.model_input)
+      setResult(next)
+      onResult?.(next)
     } catch (err) {
       setError(toApiError(err))
     } finally {
@@ -221,6 +233,9 @@ export function AudiogramPage() {
   const go = (row: number) => setParams({ row: String(row) })
 
   const data = audiogram.data
+  const metadata = useContext(AppStatusContext)?.metadata ?? null
+  // The latest model estimate, tagged with its row; the report ignores it for any other record.
+  const [prediction, setPrediction] = useState<ReportPrediction | null>(null)
   const series = data ? buildSeries(data) : []
   // Hidden series persist across records so a single ear can be compared from row to row.
   const [hidden, setHidden] = useState<ReadonlySet<SeriesKey>>(new Set())
@@ -325,6 +340,16 @@ export function AudiogramPage() {
                 </span>
               )}
             </div>
+            <ReportDownloadButton
+              getModel={() =>
+                buildReportModel({
+                  data,
+                  prediction,
+                  rmse: metadata?.primary_performance.RMSE_mean,
+                  limitations: metadata?.limitations,
+                })
+              }
+            />
           </div>
 
           <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
@@ -401,7 +426,11 @@ export function AudiogramPage() {
               </Card>
               <AudiogramHelp boneNotMeasuredHz={data.bone_conduction_not_measured_hz} />
               {/* keyed by row so a previous record's estimate is never shown for a new one */}
-              <ModelComparison key={data.source_excel_row} data={data} />
+              <ModelComparison
+                key={data.source_excel_row}
+                data={data}
+                onResult={(result) => setPrediction({ row: data.source_excel_row, result })}
+              />
             </div>
 
             <div className="space-y-6">

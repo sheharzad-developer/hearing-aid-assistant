@@ -21,6 +21,8 @@ export const BC_MASKING_NOTE =
   'and should not be read as masked (or unmasked) results.'
 
 export const AUDIOGRAM_TICKS_HZ = [250, 500, 1000, 2000, 4000, 8000]
+/** Log-scale frequency axis range: a little padding either side of 250 and 8000 Hz. */
+export const HZ_DOMAIN: [number, number] = [180, 11000]
 export const DB_DOMAIN: [number, number] = [-10, 120]
 export const DB_TICKS = Array.from({ length: 14 }, (_, i) => -10 + i * 10)
 

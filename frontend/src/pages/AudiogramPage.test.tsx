@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { axeViolations } from '../test/axe'
 import { ApiRequestError } from '../api/client'
-import { audiogram, participant, participantPage } from '../test/fixtures'
+import type { ReportModel } from '../lib/report'
+import { audiogram, participant, participantPage, PREDICTION } from '../test/fixtures'
 import { AudiogramPage } from './AudiogramPage'
 
 const requested: number[] = []
@@ -27,6 +28,9 @@ vi.mock('../api/client', async (importOriginal) => {
     },
   }
 })
+
+const downloadReport = vi.hoisted(() => vi.fn<(model: ReportModel) => Promise<void>>(async () => {}))
+vi.mock('../lib/reportPdf', () => ({ downloadReport }))
 
 vi.mock('recharts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('recharts')>()
@@ -57,6 +61,7 @@ async function sourceRow() {
 describe('AudiogramPage', () => {
   beforeEach(() => {
     requested.length = 0
+    downloadReport.mockClear()
   })
 
   it('selects the first adult record by default and shows its measurements', async () => {
@@ -202,6 +207,39 @@ describe('AudiogramPage', () => {
     // the chart and its controls are unaffected
     expect(screen.getByRole('img', { name: /audiogram for excel row 3/i })).toBeInTheDocument()
     expect(await axeViolations(document.body)).toEqual([])
+  })
+
+  it('downloads a PDF report of the record shown, without a model estimate by default', async () => {
+    const user = renderPage()
+    await sourceRow()
+    await user.click(screen.getByRole('button', { name: 'Download PDF Report' }))
+    expect(await screen.findByText(/PDF created: hearing-assistant-audiogram-row-3-/)).toBeInTheDocument()
+    const model = downloadReport.mock.calls[0][0]
+    expect(model.record[0]).toEqual({ label: 'Excel source row', value: '3' })
+    expect(model.ears[0].thresholds[4].air).toBe('Not measured')
+    expect(model.prediction).toBeNull()
+  })
+
+  it('includes the model estimate in the report only for the record it was made for', async () => {
+    const { api } = await import('../api/client')
+    vi.mocked(api.predict).mockResolvedValue(PREDICTION)
+    const user = renderPage()
+    await sourceRow()
+    await user.click(screen.getByRole('button', { name: 'Estimate this record' }))
+    await screen.findByText(/percentage points/)
+    await user.click(screen.getByRole('button', { name: 'Download PDF Report' }))
+    await screen.findByText(/PDF created/)
+    const withEstimate = downloadReport.mock.calls[0][0]
+    expect(withEstimate.prediction?.estimate).toBe('97.6%')
+    expect(withEstimate.prediction?.measured).toBe('92%')
+
+    await user.click(screen.getByRole('button', { name: 'Next record' }))
+    expect(await sourceRow()).toBe('4')
+    await user.click(screen.getByRole('button', { name: 'Download PDF Report' }))
+    await screen.findByText(/PDF created: hearing-assistant-audiogram-row-4-/)
+    const otherRecord = downloadReport.mock.calls[1][0]
+    expect(otherRecord.record[0].value).toBe('4')
+    expect(otherRecord.prediction).toBeNull()
   })
 
   it('shows an error when the record list cannot be loaded', async () => {
