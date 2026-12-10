@@ -154,3 +154,24 @@ test('speech analysis: example input returns the model estimate from the API', a
   // The number and its % sign are separate elements; match the paragraph that holds both.
   await expect(page.locator('p', { hasText: new RegExp(`^${shown.replace('.', '\\.')}\\s*%$`) })).toBeVisible()
 })
+
+test('downloads a PDF report of the audiogram shown, generated in the browser', async ({ page }) => {
+  await openPage(page, '/audiogram?row=69', 'Pure Tone Audiogram')
+  // Only the app's own origin may be contacted while the report is built (no external PDF service).
+  const origins = new Set<string>()
+  page.on('request', (r) => origins.add(new URL(r.url()).origin))
+  const button = page.getByRole('button', { name: 'Download PDF Report' })
+  await expect(button).toBeVisible()
+  const [download] = await Promise.all([page.waitForEvent('download'), button.click()])
+  expect(download.suggestedFilename()).toMatch(/^hearing-assistant-audiogram-row-69-\d{4}-\d{2}-\d{2}\.pdf$/)
+  const path = await download.path()
+  const { readFileSync } = await import('node:fs')
+  const bytes = readFileSync(path!)
+  expect(bytes.subarray(0, 5).toString()).toBe('%PDF-')
+  expect(bytes.length).toBeGreaterThan(10_000)
+  const text = bytes.toString('latin1')
+  expect(text).toContain('(Excel source row: 69')
+  expect(text).toContain('(Not measured) Tj')
+  await expect(page.getByRole('status').filter({ hasText: 'PDF created' })).toBeVisible()
+  expect([...origins].every((o) => o === new URL(page.url()).origin)).toBe(true)
+})
