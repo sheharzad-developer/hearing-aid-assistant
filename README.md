@@ -4,6 +4,20 @@
 
 > **This is an educational research prototype. It is NOT a medical diagnostic system, a hearing-screening tool, or a hearing-aid prescription/fitting tool.** Its outputs must not be used to make decisions about anyone's hearing or care.
 
+## Screenshots
+
+Captured from the running app with real dataset records (Excel row 69 on the audiogram pages).
+
+| Overview | Audiogram |
+|---|---|
+| ![Overview page: dataset counts, model performance and a featured audiogram](docs/screenshots/overview.png) | ![Audiogram page: measured thresholds for both ears, legend and per-ear tables](docs/screenshots/audiogram.png) |
+| **How to read this audiogram** (collapsible guide) | **Speech Analysis** (model estimate) |
+| ![The expanded reading guide explaining axes, symbols, PTA and missing values](docs/screenshots/audiogram-guide.png) | ![Speech Analysis page with an example input and the labelled model estimate](docs/screenshots/speech-analysis.png) |
+| **Dataset Explorer** | **Model Insights** |
+| ![Dataset Explorer table of measured records with age filters](docs/screenshots/dataset-explorer.png) | ![Model Insights page comparing models by cross-validated RMSE](docs/screenshots/model-insights.png) |
+| **Mobile (390 px)** | **PDF report** (page 1) |
+| <img src="docs/screenshots/audiogram-mobile.png" alt="Audiogram page on a 390 px wide phone screen, with the Download PDF Report button" width="300"> | <img src="docs/screenshots/pdf-report.png" alt="First page of the downloaded PDF report: header, disclaimer and the audiogram chart" width="420"> |
+
 ## 1. Project overview
 
 The project explores a public audiology dataset and builds a small, transparent machine-learning pipeline with Python and scikit-learn. The ML experiment asks:
@@ -288,19 +302,7 @@ predict_with_flags(df)   # DataFrame: prediction + Outside_Training_Range + whic
 
 This exact disclaimer appears on every page as a compact, low-emphasis line above the page title, on desktop and on mobile. The RMSE in it is read from `models/model_metadata.json`. The sidebar also has a short "Educational prototype · Not for diagnosis, screening or hearing-aid fitting" note. Prediction results are labelled "Model estimate" and described as educational estimates.
 
-### Screenshots
-
-Captured from the running app with real dataset records (Excel row 69 on the audiogram pages).
-
-| Overview | Audiogram |
-|---|---|
-| ![Overview page: dataset counts, model performance and a featured audiogram](docs/screenshots/overview.png) | ![Audiogram page: measured thresholds for both ears, legend and per-ear tables](docs/screenshots/audiogram.png) |
-| **How to read this audiogram** (collapsible guide) | **Speech Analysis** (model estimate) |
-| ![The expanded reading guide explaining axes, symbols, PTA and missing values](docs/screenshots/audiogram-guide.png) | ![Speech Analysis page with an example input and the labelled model estimate](docs/screenshots/speech-analysis.png) |
-| **Dataset Explorer** | **Model Insights** |
-| ![Dataset Explorer table of measured records with age filters](docs/screenshots/dataset-explorer.png) | ![Model Insights page comparing models by cross-validated RMSE](docs/screenshots/model-insights.png) |
-| **Mobile (390 px)** | **PDF report** (page 1) |
-| <img src="docs/screenshots/audiogram-mobile.png" alt="Audiogram page on a 390 px wide phone screen, with the Download PDF Report button" width="300"> | <img src="docs/screenshots/pdf-report.png" alt="First page of the downloaded PDF report: header, disclaimer and the audiogram chart" width="420"> |
+Screenshots of every page are at the [top of this README](#screenshots).
 
 ### Architecture
 
